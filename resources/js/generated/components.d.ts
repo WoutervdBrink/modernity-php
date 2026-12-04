@@ -151,6 +151,7 @@ declare module 'vue' {
     Index: typeof import('./../pages/Search/Index.vue')['default']
     InertiaBNavItem: typeof import('./../components/InertiaBNavItem.vue')['default']
     Layout: typeof import('./../components/Layout.vue')['default']
+    ModernityVector: typeof import('./../components/Modernity/ModernityVector.vue')['default']
     Navbar: typeof import('./../components/Navbar.vue')['default']
     ProcessStatusBadge: typeof import('./../components/ProcessStatusBadge.vue')['default']
     ProcessStatusCountBar: typeof import('./../components/ProcessStatusCountBar.vue')['default']

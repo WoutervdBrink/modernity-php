@@ -11,3 +11,8 @@ declare module '@inertiajs/core' {
         };
     }
 }
+
+export type StrategyOptions<T extends string> = {
+    value: T;
+    text: string;
+}[];

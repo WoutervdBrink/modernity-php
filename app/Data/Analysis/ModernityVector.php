@@ -2,35 +2,30 @@
 
 namespace App\Data\Analysis;
 
-use Ds\Vector;
 use InvalidArgumentException;
+use Spatie\LaravelData\Data;
 
-final class ModernityVector
+final class ModernityVector extends Data
 {
     /**
-     * @var Vector<float>
+     * @var array<float>
      */
-    private Vector $values;
+    public private(set) array $values;
 
     /**
-     * @param  Vector<float>|array<float>|null  $values
+     * @param  array<float>|null  $values
      */
     public function __construct(
         public VersionAxis $versions,
-        Vector|array|null $values = null,
+        ?array $values = null,
     ) {
-        if (is_array($values)) {
-            $values = new Vector($values);
-        }
-
         if (
-            $values instanceof Vector &&
-            $values->count() === $this->versions->count()
+            is_array($values) &&
+            count($values) === $this->versions->count()
         ) {
-            $this->values = $values;
+            $this->values = [...$values];
         } elseif ($values === null) {
-            $this->values = new Vector;
-            $this->values->push(...array_fill(0, $this->versions->count(), 0.0));
+            $this->values = array_fill(0, $this->versions->count(), 0.0);
         } else {
             throw new InvalidArgumentException('Invalid vector values');
         }
@@ -49,7 +44,7 @@ final class ModernityVector
      */
     public function values(): array
     {
-        return $this->values->toArray();
+        return $this->values;
     }
 
     public function add(self $other): self
@@ -76,29 +71,43 @@ final class ModernityVector
         throw new InvalidArgumentException('Index out of range');
     }
 
+    public function addAt(int $index, float $toAdd = 1.0): void
+    {
+        if (! isset($this->values[$index])) {
+            throw new InvalidArgumentException('Index out of range');
+        }
+
+        $this->values[$index] += $toAdd;
+    }
+
+    public function set(int $index, float $value): void
+    {
+        if (! isset($this->values[$index])) {
+            throw new InvalidArgumentException('Index out of range');
+        }
+
+        $this->values[$index] = $value;
+    }
+
     public function min(): float
     {
-        $values = $this->values->toArray();
+        assert($this->values !== []);
 
-        assert($values !== []);
-
-        return min($values);
+        return min($this->values);
     }
 
     public function max(): float
     {
-        $values = $this->values->toArray();
+        assert($this->values !== []);
 
-        assert($values !== []);
-
-        return max($values);
+        return max($this->values);
     }
 
     public function scale(int|float $factor): self
     {
-        $new = new self($this->versions);
+        $new = new self($this->versions, null);
 
-        $new->values = $this->values->map(fn (float $value): float => $value * (float) $factor);
+        $new->values = array_map(fn (float $value): float => $value * (float) $factor, $this->values);
 
         return $new;
     }
@@ -112,9 +121,9 @@ final class ModernityVector
     }
 
     /**
-     * @param  Vector<float>|array<float>  $values
+     * @param  array<float>  $values
      */
-    public function butWithValues(Vector|array $values): self
+    public function butWithValues(array $values): self
     {
         return new self($this->versions, $values);
     }

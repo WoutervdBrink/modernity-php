@@ -14,7 +14,11 @@ final class LogNormalization implements ModernityVectorNormalizer
     public function normalize(ModernityVector $vector): ModernityVector
     {
         $logs = array_map(log1p(...), $vector->values());
-        $divisor = array_sum($logs);
+        $divisor = (float) array_sum($logs);
+
+        if ($divisor === 0.0) {
+            $divisor = 1;
+        }
 
         return $vector->map(fn (float $val): float => log1p($val) / $divisor);
     }

@@ -6,6 +6,8 @@ use App\Contracts\Modernity\ModernityAnalyzer;
 use App\Data\Playground\AnalyzePlaygroundSourceRequestData;
 use App\Data\Playground\AnalyzePlaygroundSourceResponseData;
 use App\Data\SourceFile\SourceFileContentsData;
+use App\Models\Enums\NormalizationStrategy;
+use App\Models\Enums\VectorizationStrategy;
 use App\Models\SourceFile;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -21,6 +23,10 @@ final class PlaygroundController extends Controller
 
         return Inertia::render('Playground', [
             'contents' => $sourceFile !== null ? SourceFileContentsData::from($sourceFile) : null,
+            'strategies' => [
+                'vectorization' => VectorizationStrategy::options(),
+                'normalization' => NormalizationStrategy::options(),
+            ],
         ]);
     }
 
@@ -28,9 +34,22 @@ final class PlaygroundController extends Controller
     {
         try {
             $analysis = $analyzer->analyze($data->source);
+            $vectorizerClass = $data->vectorizationStrategy->implementation();
+            $vectorizer = new $vectorizerClass;
+            $normalizerClass = $data->normalizationStrategy->implementation();
+            $normalizer = new $normalizerClass;
+
+            $vectorized = $vectorizer->vectorize($analysis);
+            $normalized = $normalizer->normalize($vectorized);
 
             return AnalyzePlaygroundSourceResponseData::from([
-                'analysis' => $analysis,
+                'response' => [
+                    'analysis' => $analysis,
+                    'vectors' => [
+                        'vectorized' => $vectorized,
+                        'normalized' => $normalized,
+                    ],
+                ],
             ]);
         } catch (Throwable $e) {
             return AnalyzePlaygroundSourceResponseData::from([
