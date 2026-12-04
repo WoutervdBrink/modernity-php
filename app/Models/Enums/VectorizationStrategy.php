@@ -3,8 +3,10 @@
 namespace App\Models\Enums;
 
 use App\Contracts\Modernity\TurboDocumentVectorizer;
+use App\Services\Modernity\Vectorizers\DistributedSupportedVersionCountingVectorizer;
 use App\Services\Modernity\Vectorizers\MaxVersionCountingVectorizer;
 use App\Services\Modernity\Vectorizers\MinVersionCountingVectorizer;
+use App\Services\Modernity\Vectorizers\SpecificityWeightedVersionCountingVectorizer;
 use App\Services\Modernity\Vectorizers\SupportedVersionCountingVectorizer;
 
 enum VectorizationStrategy: string
@@ -12,6 +14,8 @@ enum VectorizationStrategy: string
     case MaxVersionCounting = 'MaxVersionCounting';
     case MinVersionCounting = 'MinVersionCounting';
     case SupportedVersionCounting = 'SupportedVersionCounting';
+    case DistributedSupportedVersionCounting = 'DistributedSupportedVersionCounting';
+    case SpecificityWeightedVersionCounting = 'SpecificityWeightedVersionCounting';
 
     /**
      * @return list<array{value: string, text: string}>
@@ -33,6 +37,8 @@ enum VectorizationStrategy: string
             self::MaxVersionCounting => 'Maximum version counting',
             self::MinVersionCounting => 'Minimum version counting',
             self::SupportedVersionCounting => 'Supported version counting',
+            self::DistributedSupportedVersionCounting => 'Supported version counting (distributed)',
+            self::SpecificityWeightedVersionCounting => 'Supported version counting (specificity-weighted)',
         };
     }
 
@@ -45,6 +51,8 @@ enum VectorizationStrategy: string
             self::MaxVersionCounting => MaxVersionCountingVectorizer::class,
             self::MinVersionCounting => MinVersionCountingVectorizer::class,
             self::SupportedVersionCounting => SupportedVersionCountingVectorizer::class,
+            self::DistributedSupportedVersionCounting => DistributedSupportedVersionCountingVectorizer::class,
+            self::SpecificityWeightedVersionCounting => SpecificityWeightedVersionCountingVectorizer::class,
         };
     }
 }
