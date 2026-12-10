@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Actions\Analysis\AnalyzeSourceFile;
+use App\Actions\Modernity\AnalyzeSourceFile;
 use App\Contracts\Git\RepositoryStorage;
 use App\Models\Enums\ProcessStatus;
 use App\Models\Repository;

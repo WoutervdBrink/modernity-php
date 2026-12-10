@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Data\Analysis\RepositoryFile;
 use App\Data\Analysis\Turbo\TurboDocument;
 use App\Models\Enums\ContentEncoding;
+use App\Models\Enums\VectorizationStrategy;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use LogicException;
 use Throwable;
 
 #[Table(key: 'sha256', keyType: 'string', incrementing: false)]
@@ -22,6 +24,15 @@ final class SourceFile extends Model
         'analysis' => TurboDocument::class,
         'content_encoding' => ContentEncoding::class,
     ];
+
+    public function vectorize(VectorizationStrategy $strategy): void
+    {
+        if ($this->analysis === null) {
+            throw new LogicException('Source file has not been analyzed yet and thus cannot be vectorized yet');
+        }
+
+        SourceFileVector::record($this->sha256, $strategy, $this->analysis);
+    }
 
     /**
      * @param  callable(): TurboDocument  $analyze

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Data\Analysis\Turbo\TurboDocument;
 use App\Models\Concerns\HasModernityVector;
+use App\Models\Enums\NormalizationStrategy;
 use App\Models\Enums\VectorizationStrategy;
 use Illuminate\Database\Eloquent\Casts\AsVector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 final class SourceFileVector extends Model
 {
@@ -33,5 +36,40 @@ final class SourceFileVector extends Model
     public function normalizedVectors(): HasMany
     {
         return $this->hasMany(NormalizedVector::class);
+    }
+
+    public function normalize(NormalizationStrategy $normalizationStrategy): void
+    {
+        NormalizedVector::record($this->sha256, $this->toModernityVector(), $normalizationStrategy);
+    }
+
+    public static function record(
+        string $sha256,
+        VectorizationStrategy $strategy,
+        TurboDocument $analysis,
+    ): void {
+        DB::transaction(function () use ($sha256, $strategy, $analysis): void {
+            SourceFile::query()
+                ->select('sha256')
+                ->lockForUpdate()
+                ->findOrFail($sha256);
+
+            if (self::query()
+                ->where('sha256', $sha256)
+                ->where('vectorization_strategy', $strategy)
+                ->exists()
+            ) {
+                return;
+            }
+
+            $vector = $strategy->resolve()->vectorize($analysis);
+
+            $sourceFileVector = new self;
+            $sourceFileVector->sha256 = $sha256;
+            $sourceFileVector->vectorization_strategy = $strategy;
+            $sourceFileVector->versions = $vector->versions;
+            $sourceFileVector->values = $vector->values();
+            $sourceFileVector->save();
+        });
     }
 }

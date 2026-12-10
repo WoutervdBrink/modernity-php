@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Actions\Analysis;
+namespace App\Actions\Modernity;
 
 use App\Contracts\Modernity\ModernityAnalyzer;
 use App\Data\Analysis\RepositoryFile;
