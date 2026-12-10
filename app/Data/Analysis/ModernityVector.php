@@ -47,19 +47,15 @@ final class ModernityVector extends Data
         return $this->values;
     }
 
-    public function add(self $other): self
+    public function add(self $other): void
     {
         if (! $other->versions->equals($this->versions)) {
             throw new InvalidArgumentException('Vectors have different versions and cannot be added together.');
         }
 
-        $new = clone $this;
-
         for ($i = 0; $i < $this->versions->count(); $i++) {
-            $new->values[$i] = $new->at($i) + $other->at($i);
+            $this->values[$i] += $other->at($i);
         }
-
-        return $new;
     }
 
     public function at(int $index): float

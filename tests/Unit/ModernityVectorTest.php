@@ -55,8 +55,8 @@ describe('add', function (): void {
         $first = makeVector(1.0, 2.0, 3.0);
         $second = makeVector(2.0, 4.0, 6.0);
 
-        $sum = $first->add($second);
+        $first->add($second);
 
-        expect($sum)->toBeVersionVector(3.0, 6.0, 9.0);
+        expect($first)->toBeVersionVector(3.0, 6.0, 9.0);
     });
 });

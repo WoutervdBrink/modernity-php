@@ -7,6 +7,7 @@ use App\Data\Analysis\ModernityVector;
 use App\Data\Analysis\Turbo\TurboDocument;
 use App\Data\Analysis\Turbo\TurboNode;
 use App\Data\Analysis\VersionAxis;
+use Ds\Set;
 
 final class DistributedSupportedVersionCountingVectorizer implements TurboDocumentVectorizer
 {
@@ -14,35 +15,38 @@ final class DistributedSupportedVersionCountingVectorizer implements TurboDocume
     {
         $axis = new VersionAxis($document->versions);
 
-        return self::vectorizeNodes($axis, $document->roots);
+        $vector = new ModernityVector($axis);
+
+        self::vectorizeNodes($vector, $axis, $document->roots);
+
+        return $vector;
     }
 
     /**
      * @param  TurboNode[]  $nodes
      */
-    private static function vectorizeNodes(VersionAxis $axis, array $nodes): ModernityVector
+    private static function vectorizeNodes(ModernityVector $vector, VersionAxis $axis, array $nodes): void
     {
-        $vector = new ModernityVector($axis);
-
         foreach ($nodes as $node) {
+            /** @var Set<int> $versions */
+            $versions = new Set;
+
             foreach ($node->ranges as $range) {
                 $min = $range->min ?? 0;
                 $max = $range->max ?? $axis->count() - 1;
 
-                $supportedVersions = ($max - $min) + 1;
+                $versions->add(...range($min, $max));
+            }
 
-                for (
-                    $version = $min;
-                    $version <= $max;
-                    $version++
-                ) {
-                    $vector->addAt($version, 1 / $supportedVersions);
+            if ($versions->count() > 0) {
+                $weight = 1 / $versions->count();
+
+                foreach ($versions as $version) {
+                    $vector->addAt($version, $weight);
                 }
             }
 
-            $vector = $vector->add(self::vectorizeNodes($axis, $node->children));
+            self::vectorizeNodes($vector, $axis, $node->children);
         }
-
-        return $vector;
     }
 }

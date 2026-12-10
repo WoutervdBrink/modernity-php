@@ -14,16 +14,18 @@ final class MaxVersionCountingVectorizer implements TurboDocumentVectorizer
     {
         $axis = new VersionAxis($document->versions);
 
-        return self::vectorizeNodes($axis, $document->roots);
+        $vector = new ModernityVector($axis);
+
+        self::vectorizeNodes($vector, $axis, $document->roots);
+
+        return $vector;
     }
 
     /**
      * @param  TurboNode[]  $nodes
      */
-    private static function vectorizeNodes(VersionAxis $axis, array $nodes): ModernityVector
+    private static function vectorizeNodes(ModernityVector $vector, VersionAxis $axis, array $nodes): void
     {
-        $vector = new ModernityVector($axis);
-
         foreach ($nodes as $node) {
             foreach ($node->ranges as $range) {
                 if ($range->max !== null) {
@@ -31,9 +33,7 @@ final class MaxVersionCountingVectorizer implements TurboDocumentVectorizer
                 }
             }
 
-            $vector = $vector->add(self::vectorizeNodes($axis, $node->children));
+            self::vectorizeNodes($vector, $axis, $node->children);
         }
-
-        return $vector;
     }
 }

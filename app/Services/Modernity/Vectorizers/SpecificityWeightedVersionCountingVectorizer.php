@@ -7,6 +7,7 @@ use App\Data\Analysis\ModernityVector;
 use App\Data\Analysis\Turbo\TurboDocument;
 use App\Data\Analysis\Turbo\TurboNode;
 use App\Data\Analysis\VersionAxis;
+use Ds\Set;
 
 /**
  * Consider three hypothetical AST nodes, with maximum considered version PHP 8.5:
@@ -35,37 +36,38 @@ final class SpecificityWeightedVersionCountingVectorizer implements TurboDocumen
     {
         $axis = new VersionAxis($document->versions);
 
-        return self::vectorizeNodes($axis, $document->roots);
+        $vector = new ModernityVector($axis);
+
+        self::vectorizeNodes($vector, $axis, $document->roots);
+
+        return $vector;
     }
 
     /**
      * @param  TurboNode[]  $nodes
      */
-    private static function vectorizeNodes(VersionAxis $axis, array $nodes): ModernityVector
+    private static function vectorizeNodes(ModernityVector $vector, VersionAxis $axis, array $nodes): void
     {
-        $vector = new ModernityVector($axis);
         $consideredVersions = $axis->count();
 
         foreach ($nodes as $node) {
+            /** @var Set<int> $versions */
+            $versions = new Set;
+
             foreach ($node->ranges as $range) {
                 $min = $range->min ?? 0;
                 $max = $range->max ?? $consideredVersions - 1;
 
-                $supportedVersions = ($max - $min) + 1;
-                $weight = 1 - ($supportedVersions / $consideredVersions);
-
-                for (
-                    $version = $min;
-                    $version <= $max;
-                    $version++
-                ) {
-                    $vector->addAt($version, $weight);
-                }
+                $versions->add(...range($min, $max));
             }
 
-            $vector = $vector->add(self::vectorizeNodes($axis, $node->children));
-        }
+            $weight = 1.0 - ($versions->count() / $consideredVersions);
 
-        return $vector;
+            foreach ($versions as $version) {
+                $vector->addAt($version, $weight);
+            }
+
+            self::vectorizeNodes($vector, $axis, $node->children);
+        }
     }
 }
