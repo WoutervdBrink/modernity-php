@@ -42,6 +42,13 @@ enum NormalizationStrategy: string
         };
     }
 
+    public function resolve(): ModernityVectorNormalizer
+    {
+        $class = $this->implementation();
+
+        return new $class;
+    }
+
     /**
      * @return class-string<ModernityVectorNormalizer>
      */

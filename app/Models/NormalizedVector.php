@@ -6,6 +6,7 @@ use App\Data\Analysis\ModernityVector;
 use App\Models\Concerns\HasModernityVector;
 use App\Models\Enums\NormalizationStrategy;
 use Illuminate\Database\Eloquent\Casts\AsVector;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
@@ -26,10 +27,10 @@ final class NormalizedVector extends Model
             SourceFileVector::query()
                 ->select('sha256')
                 ->lockForUpdate()
-                ->findOrFail($sourceFileVector->id());
+                ->findOrFail($sourceFileVector->id);
 
             if (self::query()
-                ->where('source_file_vector_id', $sourceFileVector->id())
+                ->where('source_file_vector_id', $sourceFileVector->id)
                 ->where('normalization_strategy', $strategy)
                 ->exists()
             ) {
@@ -39,9 +40,9 @@ final class NormalizedVector extends Model
             $vector = $strategy->resolve()->normalize($vector);
 
             $normalizedVector = new self;
-            $normalizedVector->source_file_vector_id = $sourceFileVector->id();
-            $normalizedVector->vectorization_strategy = $strategy;
-            $normalizedVector->versions = $vector->versions;
+            $normalizedVector->source_file_vector_id = $sourceFileVector->id;
+            $normalizedVector->normalization_strategy = $strategy;
+            $normalizedVector->versions = $vector->versions->versions;
             $normalizedVector->values = $vector->values();
             $normalizedVector->save();
         });
@@ -53,5 +54,13 @@ final class NormalizedVector extends Model
     public function sourceFileVector(): BelongsTo
     {
         return $this->belongsTo(SourceFileVector::class);
+    }
+
+    /**
+     * @return Attribute<ModernityVector, never>
+     */
+    protected function modernityVector(): Attribute
+    {
+        return Attribute::make(get: fn () => $this->toModernityVector());
     }
 }

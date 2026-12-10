@@ -1,12 +1,18 @@
 <script lang="ts" setup>
-defineProps<{
-    title: string;
-}>();
+withDefaults(
+    defineProps<{
+        title: string;
+        titleElement?: string;
+    }>(),
+    {
+        titleElement: 'h1',
+    },
+);
 </script>
 
 <template>
     <div class="d-flex mb-3 justify-content-between align-items-center">
-        <h1>{{ title }}</h1>
+        <component :is="titleElement">{{ title }}</component>
         <div class="d-flex gap-2 align-items-center">
             <slot />
         </div>

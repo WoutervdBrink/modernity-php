@@ -27,6 +27,7 @@ final class ModernityVector extends Data
         } elseif ($values === null) {
             $this->values = array_fill(0, $this->versions->count(), 0.0);
         } else {
+            dd($values, $this->versions);
             throw new InvalidArgumentException('Invalid vector values');
         }
     }

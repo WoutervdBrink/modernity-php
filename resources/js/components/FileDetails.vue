@@ -44,6 +44,9 @@ async function doShowAnalysis(): Promise<void> {
         </Detail>
     </DetailList>
 
+    <slot />
+    <div v-if="$slots.default" class="mb-3" />
+
     <BAlert :model-value="!showAnalysis" variant="warning">
         <h4 class="alert-heading">Warning: large file</h4>
         <p>

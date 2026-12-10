@@ -55,4 +55,11 @@ enum VectorizationStrategy: string
             self::SpecificityWeightedVersionCounting => SpecificityWeightedVersionCountingVectorizer::class,
         };
     }
+
+    public function resolve(): TurboDocumentVectorizer
+    {
+        $class = $this->implementation();
+
+        return new $class;
+    }
 }

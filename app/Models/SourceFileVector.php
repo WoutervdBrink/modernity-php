@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Data\Analysis\ModernityVector;
 use App\Data\Analysis\Turbo\TurboDocument;
 use App\Models\Concerns\HasModernityVector;
 use App\Models\Enums\NormalizationStrategy;
 use App\Models\Enums\VectorizationStrategy;
 use Illuminate\Database\Eloquent\Casts\AsVector;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -40,7 +42,7 @@ final class SourceFileVector extends Model
 
     public function normalize(NormalizationStrategy $normalizationStrategy): void
     {
-        NormalizedVector::record($this->sha256, $this->toModernityVector(), $normalizationStrategy);
+        NormalizedVector::record($this, $this->toModernityVector(), $normalizationStrategy);
     }
 
     public static function record(
@@ -67,9 +69,17 @@ final class SourceFileVector extends Model
             $sourceFileVector = new self;
             $sourceFileVector->sha256 = $sha256;
             $sourceFileVector->vectorization_strategy = $strategy;
-            $sourceFileVector->versions = $vector->versions;
+            $sourceFileVector->versions = $vector->versions->versions;
             $sourceFileVector->values = $vector->values();
             $sourceFileVector->save();
         });
+    }
+
+    /**
+     * @return Attribute<ModernityVector, never>
+     */
+    protected function modernityVector(): Attribute
+    {
+        return Attribute::make(get: fn () => $this->toModernityVector());
     }
 }

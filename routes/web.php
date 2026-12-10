@@ -35,3 +35,5 @@ Route::get('/snapshotFiles/{snapshotFile}', [SnapshotFileController::class, 'sho
 
 Route::get('/sourceFiles', [SourceFileController::class, 'index'])->name('sourceFiles.index');
 Route::get('/sourceFiles/{sourceFile}', [SourceFileController::class, 'show'])->name('sourceFiles.show');
+Route::post('/sourceFiles/{sourceFile}/vectorize', [SourceFileController::class, 'vectorize'])->name('sourceFiles.vectorize');
+Route::post('/sourceFiles/{sourceFile}/vectors/normalize', [SourceFileController::class, 'normalizeVectors'])->name('sourceFiles.normalizeVectors');

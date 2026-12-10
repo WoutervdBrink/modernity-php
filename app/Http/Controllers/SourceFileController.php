@@ -2,11 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Modernity\NormalizeSourceFileVector;
+use App\Actions\Modernity\VectorizeSourceFile;
+use App\Data\Http\SourceFile\NormalizeSourceFileVectorRequestData;
+use App\Data\Http\SourceFile\VectorizeSourceFileRequestData;
 use App\Data\SnapshotFile\SnapshotFileData;
 use App\Data\SourceFile\SourceFileData;
+use App\Data\SourceFileVector\SourceFileVectorData;
 use App\Models\Enums\ContentEncoding;
+use App\Models\Enums\NormalizationStrategy;
+use App\Models\Enums\VectorizationStrategy;
 use App\Models\SourceFile;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -86,6 +94,8 @@ final class SourceFileController extends Controller
             ->paginate()
             ->withQueryString();
 
+        $vectors = $sourceFile->vectors()->orderBy('vectorization_strategy')->with('normalizedVectors')->get();
+
         return Inertia::render('SourceFile/Show', [
             'files' => SnapshotFileData::collect($snapshotFiles, PaginatedDataCollection::class),
             'sourceFile' => SourceFileData::from($sourceFile),
@@ -94,6 +104,43 @@ final class SourceFileController extends Controller
                 'contents' => $sourceFile->contents ?? '',
             ],
             'analysis' => $sourceFile->analysis,
+            'vectors' => SourceFileVectorData::collect($vectors),
+            'strategies' => [
+                'vectorization' => VectorizationStrategy::options(),
+                'normalization' => NormalizationStrategy::options(),
+            ],
         ]);
+    }
+
+    public function vectorize(SourceFile $sourceFile, VectorizeSourceFileRequestData $request, VectorizeSourceFile $vectorizeSourceFile): RedirectResponse
+    {
+        if ($request->vectorizationStrategy instanceof VectorizationStrategy) {
+            $vectorizeSourceFile($sourceFile, $request->vectorizationStrategy);
+        } else {
+            foreach (VectorizationStrategy::cases() as $vectorizationStrategy) {
+                $vectorizeSourceFile($sourceFile, $vectorizationStrategy);
+            }
+        }
+
+        return redirect()
+            ->route('sourceFiles.show', $sourceFile);
+    }
+
+    public function normalizeVectors(SourceFile $sourceFile, NormalizeSourceFileVectorRequestData $request, NormalizeSourceFileVector $normalizeSourceFileVector): RedirectResponse
+    {
+        if ($request->normalizationStrategy instanceof NormalizationStrategy) {
+            $strategies = $request->normalizationStrategy;
+        } else {
+            $strategies = NormalizationStrategy::cases();
+        }
+
+        foreach ($sourceFile->vectors as $vector) {
+            foreach ($strategies as $strategy) {
+                $normalizeSourceFileVector($vector, $strategy);
+            }
+        }
+
+        return redirect()
+            ->route('sourceFiles.show', $sourceFile);
     }
 }
