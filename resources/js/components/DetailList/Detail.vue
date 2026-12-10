@@ -8,8 +8,9 @@ const detailSize = computed<number>(() => 12 - labelSize.value);
 withDefaults(
     defineProps<{
         label?: string;
+        align?: 'start' | 'center' | 'end';
     }>(),
-    { label: undefined },
+    { label: undefined, align: 'start' },
 );
 </script>
 
@@ -23,7 +24,7 @@ withDefaults(
                     </slot></strong
                 >
             </div>
-            <div :class="`col-lg-${detailSize}`">
+            <div :class="`col-lg-${detailSize}`" :style="{ 'text-align': align }">
                 <slot />
             </div>
         </div>

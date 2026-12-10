@@ -1,4 +1,4 @@
-import { NormalizationStrategy, VectorizationStrategy } from '../../Models/Enums';
+import { VectorizationStrategy, NormalizationStrategy } from '../../Models/Enums';
 import { TurboDocument } from '../Analysis/Turbo';
 import { ModernityVector } from '../Analysis';
 export type AnalyzePlaygroundSourceRequestData = {

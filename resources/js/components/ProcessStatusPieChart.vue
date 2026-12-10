@@ -14,6 +14,7 @@ import {
 import { Pie } from 'vue-chartjs';
 import type { ProcessStatusCounts } from '@/generated/types/App/Data';
 import { computed } from 'vue';
+import { ALL_PROCESS_STATUSES, getStatusLabel } from '@/common.ts';
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, ArcElement);
 
@@ -53,8 +54,20 @@ const chartOptions: ChartOptions<'pie'> = {
         legend: {},
     },
 };
+
+const numberFormatter = new Intl.NumberFormat('en-US');
 </script>
 
 <template>
-    <Pie :data="chartData" :options="chartOptions" />
+    <div>
+        <Pie :data="chartData" :options="chartOptions" class="mb-3" />
+        <DetailList>
+            <Detail v-for="status in ALL_PROCESS_STATUSES" :key="status" align="end" class="py-1 px-2">
+                <template #label>
+                    <small>{{ getStatusLabel(status) }}</small>
+                </template>
+                <small>{{ numberFormatter.format(counts[status]) }}</small>
+            </Detail>
+        </DetailList>
+    </div>
 </template>
