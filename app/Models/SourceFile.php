@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Throwable;
 
 #[Table(key: 'sha256', keyType: 'string', incrementing: false)]
@@ -68,6 +69,14 @@ final class SourceFile extends Model
     public function snapshotFiles(): BelongsTo
     {
         return $this->belongsTo(SnapshotFile::class, 'sha256', 'sha256');
+    }
+
+    /**
+     * @return HasMany<SourceFileVector, $this>
+     */
+    public function vectors(): HasMany
+    {
+        return $this->hasMany(SourceFileVector::class, 'sha256', 'sha256');
     }
 
     /**
