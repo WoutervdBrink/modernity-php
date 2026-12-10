@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Data\Playground;
+namespace App\Data\Http\Playground;
 
 use App\Data\Analysis\ModernityVector;
 use App\Data\Analysis\Turbo\TurboDocument;

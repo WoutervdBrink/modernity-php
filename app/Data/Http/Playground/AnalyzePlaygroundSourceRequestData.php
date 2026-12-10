@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Data\Playground;
+namespace App\Data\Http\Playground;
 
 use App\Models\Enums\NormalizationStrategy;
 use App\Models\Enums\VectorizationStrategy;

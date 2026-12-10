@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\Modernity\ModernityAnalyzer;
-use App\Data\Playground\AnalyzePlaygroundSourceRequestData;
-use App\Data\Playground\AnalyzePlaygroundSourceResponseData;
+use App\Data\Http\Playground\AnalyzePlaygroundSourceRequestData;
+use App\Data\Http\Playground\AnalyzePlaygroundSourceResponseData;
 use App\Data\SourceFile\SourceFileContentsData;
 use App\Models\Enums\NormalizationStrategy;
 use App\Models\Enums\VectorizationStrategy;

@@ -7,7 +7,7 @@ import PlaygroundController from '@/actions/App/Http/Controllers/PlaygroundContr
 import type {
     AnalyzePlaygroundSourceRequestData,
     AnalyzePlaygroundSourceResponseData,
-} from '@/generated/types/App/Data/Playground';
+} from '@/generated/types/App/Data/Http/Playground';
 import type { SourceFileContentsData } from '@/generated/types/App/Data/SourceFile';
 import type { StrategyOptions } from '@/global';
 import type { NormalizationStrategy, VectorizationStrategy } from '@/generated/types/App/Models/Enums';
